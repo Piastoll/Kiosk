@@ -1,0 +1,101 @@
+Build a local-first restaurant ordering + kitchen display system (POS + KDS) as a FastAPI project in Python.
+
+Goal:
+- One device (Android tablet) acts as POS in a browser.
+- A second screen (KDS) shows incoming paid orders in real-time.
+- App should run locally (LAN) without needing internet for ordering/KDS.
+- Payment is simulated for POC (button “Pay now” -> success). Keep the code structured so payment integration can be added later.
+- After payment success: show order number and open a “receipt/bill” page suitable for printing.
+
+Tech requirements:
+- Backend: Python + FastAPI
+- Real-time updates: WebSockets (FastAPI WebSocket endpoint)
+- Storage: SQLite (via SQLAlchemy or simple sqlite3). Keep it simple.
+- Frontend: plain HTML/CSS/vanilla JS (no React) for speed.
+- Pages:
+  1) /pos  (customer ordering UI)
+  2) /kds  (kitchen display UI)
+  3) /receipt/{order_id}  (print-friendly receipt page)
+- Provide a small sample menu as JSON in the backend (categories + items with price). Load it on /pos.
+
+Functional requirements:
+1) POS flow (/pos)
+- Display menu grouped by category.
+- Allow adding/removing items to cart and show totals.
+- “Checkout” screen with order summary.
+- “Pay now” button that simulates a successful payment (no real payment yet).
+- On simulated payment success:
+  - Create an order in DB
+  - Generate human-friendly order number (incrementing daily or simple incrementing integer)
+  - Show “Your order number is #XX”
+  - Provide a “Print receipt” button that opens /receipt/{order_id} in a new tab.
+  - Also keep a “New order” button to reset the POS.
+
+2) Order creation + status
+- Order statuses: NEW, IN_PROGRESS, READY, COMPLETED
+- Default status after payment: NEW
+- Order contains:
+  - order_id (uuid or integer)
+  - order_number (string like 001, 002…)
+  - created_at (timestamp)
+  - total_amount
+  - line_items: name, unit_price, qty
+  - optional notes (free text)
+
+3) KDS flow (/kds)
+- Show a live list of NEW and IN_PROGRESS orders.
+- Each order card shows:
+  - order number
+  - time created
+  - list of items with qty
+  - total amount (optional)
+- Real-time: when a new order is created, it appears instantly without refreshing (WebSocket).
+- Buttons on each order:
+  - “Start” -> sets status IN_PROGRESS
+  - “Ready” -> sets status READY
+  - “Complete” -> sets status COMPLETED (and remove from main list)
+- Use REST endpoints to update status. When status changes, broadcast update to KDS via WebSocket.
+
+4) Printing page (/receipt/{order_id})
+- Print-friendly minimal layout:
+  - Restaurant name placeholder
+  - Order number
+  - Date/time
+  - Itemized list and totals
+- CSS for print (e.g., @media print) and a “Print” button that calls window.print().
+
+API requirements:
+- GET /api/menu -> returns menu JSON
+- POST /api/orders -> create paid order from cart payload (simulate payment already done)
+- GET /api/orders/active -> return orders with status NEW or IN_PROGRESS or READY
+- PATCH /api/orders/{order_id}/status -> update status
+- GET /api/orders/{order_id} -> returns full order detail
+- WebSocket: /ws/kds -> broadcast events:
+  - order_created
+  - order_updated
+
+Project structure:
+- main.py (FastAPI app)
+- templates/pos.html, templates/kds.html, templates/receipt.html (use Jinja2 templates or serve static HTML)
+- static/ (CSS + JS files)
+- db.py / models.py (if using SQLAlchemy) or simple sqlite3 helper
+
+Operational requirements:
+- Provide clear run instructions:
+  - pip install -r requirements.txt
+  - uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+- Make sure it works on Replit preview and can be run locally later.
+- Include a README with how to open POS and KDS from two devices on the same LAN (e.g., http://SERVER_IP:8000/pos and /kds).
+
+UI requirements (keep it simple but usable):
+- POS: big touch-friendly buttons, clear cart, clear totals.
+- KDS: large readable order cards, minimal clutter, auto-update.
+
+Important:
+- Do NOT implement real card processing. Use simulated payment.
+- Keep the code clean and minimal, but complete and working end-to-end.
+
+Deliverables:
+- Complete working FastAPI project with all pages + APIs + WebSocket.
+- Sample menu included.
+- README instructions for running and using it.
