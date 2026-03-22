@@ -1,17 +1,22 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, type InsertMenuItem } from "@shared/routes";
-import { type MenuItem } from "@shared/schema";
+import { api, type InsertMenuItem, type MenuItem } from "@/lib/api";
 
 // GET /api/menu
 export function useMenu() {
   return useQuery({
     queryKey: [api.menu.list.path],
     queryFn: async () => {
-      const res = await fetch(api.menu.list.path, { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch menu");
-      // Use Zod schema from routes for validation if strictly needed, 
-      // but here we trust the backend response matches our contract for perf in list
-      return await res.json() as MenuItem[];
+      console.log("Fetching menu from:", api.menu.list.path);
+      const res = await fetch(api.menu.list.path);
+      console.log("Menu response status:", res.status);
+      if (!res.ok) {
+        const error = await res.text();
+        console.error("Menu fetch error:", error);
+        throw new Error("Failed to fetch menu");
+      }
+      const data = await res.json() as MenuItem[];
+      console.log("Menu items received:", data);
+      return data;
     },
   });
 }

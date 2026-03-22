@@ -1,0 +1,3 @@
+"""Alembic migration template configuration."""
+
+# See https://alembic.sqlalchemy.org/en/latest/tutorial.html for setup instructions

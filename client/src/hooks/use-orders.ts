@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, buildUrl, type OrderStatus } from "@shared/routes";
-import { type Order, type OrderItem } from "@shared/schema";
+import { api, buildUrl, type OrderStatus, type Order, type OrderItem } from "@/lib/api";
 
 type OrderWithItems = Order & { items: OrderItem[] };
 
@@ -9,7 +8,7 @@ export function useOrders() {
   return useQuery({
     queryKey: [api.orders.list.path],
     queryFn: async () => {
-      const res = await fetch(api.orders.list.path, { credentials: "include" });
+      const res = await fetch(api.orders.list.path);
       if (!res.ok) throw new Error("Failed to fetch orders");
       return await res.json() as OrderWithItems[];
     },
@@ -24,7 +23,7 @@ export function useOrder(id: number) {
     queryKey: [api.orders.get.path, id],
     queryFn: async () => {
       const url = buildUrl(api.orders.get.path, { id });
-      const res = await fetch(url, { credentials: "include" });
+      const res = await fetch(url);
       if (res.status === 404) return null;
       if (!res.ok) throw new Error("Failed to fetch order");
       return await res.json() as OrderWithItems;
@@ -48,21 +47,15 @@ export function useCreateOrder() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: CreateOrderInput) => {
-      // Validate with shared schema
-      const validated = api.orders.create.input.parse(data);
       const res = await fetch(api.orders.create.path, {
-        method: api.orders.create.method,
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(validated),
-        credentials: "include",
+        body: JSON.stringify(data),
       });
       
       if (!res.ok) {
-        if (res.status === 400) {
-           // Parse error from Zod response if available
-           const err = await res.json();
-           throw new Error(err.message || "Validation failed");
-        }
+        const error = await res.text();
+        console.error("Order creation error:", error);
         throw new Error("Failed to create order");
       }
       return await res.json() as Order;
@@ -78,14 +71,12 @@ export function useUpdateOrderStatus() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, status }: { id: number; status: OrderStatus }) => {
-      const validated = api.orders.updateStatus.input.parse({ status });
-      const url = buildUrl(api.orders.updateStatus.path, { id });
+      const url = buildUrl(api.orders.updateStatus(id).path);
       
       const res = await fetch(url, {
-        method: api.orders.updateStatus.method,
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(validated),
-        credentials: "include",
+        body: JSON.stringify({ status }),
       });
 
       if (!res.ok) throw new Error("Failed to update status");

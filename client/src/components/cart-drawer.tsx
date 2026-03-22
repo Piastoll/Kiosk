@@ -6,7 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
 import { useCreateOrder } from "@/hooks/use-orders";
 import { useToast } from "@/hooks/use-toast";
-import type { MenuItem } from "@shared/schema";
+import type { MenuItem } from "@/lib/api";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 
 export interface CartItem extends MenuItem {

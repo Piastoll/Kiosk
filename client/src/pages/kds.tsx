@@ -1,6 +1,6 @@
 import { useOrders, useUpdateOrderStatus } from "@/hooks/use-orders";
 import { useKDSSocket } from "@/hooks/use-kds-socket";
-import { type Order, type OrderItem, type OrderStatus } from "@shared/schema";
+import { type Order, type OrderItem, type OrderStatus } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

@@ -5,7 +5,7 @@ import { CartDrawer, type CartItem } from "@/components/cart-drawer";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, ChefHat } from "lucide-react";
-import { type MenuItem } from "@shared/schema";
+import { type MenuItem } from "@/lib/api";
 import { Link } from "wouter";
 
 export default function PosPage() {

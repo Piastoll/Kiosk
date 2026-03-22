@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { api } from "@shared/routes";
+import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 
 export function useKDSSocket() {

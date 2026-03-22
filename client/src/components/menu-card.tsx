@@ -1,4 +1,4 @@
-import { type MenuItem } from "@shared/schema";
+import { type MenuItem } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { motion } from "framer-motion";
@@ -8,7 +8,20 @@ interface MenuCardProps {
   onAdd: (item: MenuItem) => void;
 }
 
+function getImageUrl(imageUrl?: string): string | undefined {
+  if (!imageUrl) return undefined;
+  
+  // If already absolute URL, return as is
+  if (imageUrl.startsWith("http")) return imageUrl;
+  
+  // If relative path, prepend API base URL
+  const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000";
+  return `${apiBase}${imageUrl}`;
+}
+
 export function MenuCard({ item, onAdd }: MenuCardProps) {
+  const imageUrl = getImageUrl(item.image_url);
+  
   return (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -18,9 +31,9 @@ export function MenuCard({ item, onAdd }: MenuCardProps) {
       className="bg-card rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-border/50 flex flex-col h-full transition-all"
     >
       <div className="relative aspect-[4/3] bg-secondary/50 overflow-hidden">
-        {item.imageUrl ? (
+        {imageUrl ? (
           <img 
-            src={item.imageUrl} 
+            src={imageUrl} 
             alt={item.name}
             className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
           />
